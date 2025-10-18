@@ -16,7 +16,6 @@ import java.util.*;
  */
 public class DogApiBreedFetcher implements BreedFetcher {
     private final OkHttpClient client = new OkHttpClient();
-
     /**
      * Fetch the list of sub breeds for the given breed from the dog.ceo API.
      * @param breed the breed to fetch sub breeds for
@@ -25,11 +24,37 @@ public class DogApiBreedFetcher implements BreedFetcher {
      */
     @Override
     public List<String> getSubBreeds(String breed) {
-        // TODO Task 1: Complete this method based on its provided documentation
-        //      and the documentation for the dog.ceo API. You may find it helpful
-        //      to refer to the examples of using OkHttpClient from the last lab,
-        //      as well as the code for parsing JSON responses.
-        // return statement included so that the starter code can compile and run.
-        return new ArrayList<>();
+        if (breed == null || breed.isBlank()) {
+            throw new BreedNotFoundException("breed must be non-empty");
+        }
+
+        String url = "https://dog.ceo/api/breed/" + breed.toLowerCase() + "/list";
+
+        Request request = new Request.Builder().url(url).build();
+
+        try (Response response = client.newCall(request).execute()) {
+            if (!response.isSuccessful() || response.body() == null) {
+                throw new BreedNotFoundException("HTTP error: " + response.code());
+            }
+
+            String body = response.body().string();
+            JSONObject json = new JSONObject(body);
+            String status = json.optString("status", "");
+
+            if ("error".equalsIgnoreCase(status)) {
+                String msg = json.optString("message", "Dog API error");
+                throw new BreedNotFoundException(msg);
+            }
+
+            JSONArray arr = json.getJSONArray("message");
+            List<String> result = new ArrayList<>(arr.length());
+            for (int i = 0; i < arr.length(); i++) {
+                result.add(arr.getString(i));
+            }
+            return result;
+
+        } catch (Exception e) {
+            throw new BreedNotFoundException(e.getMessage());
+        }
     }
 }
