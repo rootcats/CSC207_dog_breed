@@ -22,11 +22,12 @@ public class CachingBreedFetcher implements BreedFetcher {
         this.fetcher = Objects.requireNonNull(fetcher);
     }
     @Override
-    public List<String> getSubBreeds(String breed) {
+    public List<String> getSubBreeds(String breed)
+            throws BreedNotFoundException, IOException {
         String key = Objects.requireNonNull(breed, "breed").toLowerCase();
-        if (cache.containsKey(key)) {
-            return cache.get(key);
-        }
+            if (cache.containsKey(key)) {
+                return cache.get(key);
+            }
 
         callsMade++;
         List<String> result = fetcher.getSubBreeds(breed);
