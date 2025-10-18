@@ -23,8 +23,13 @@ public class Main {
      * @return the number of sub breeds. Zero should be returned if there are no sub breeds
      * returned by the fetcher
      */
-    public static int getNumberOfSubBreeds(String breed, BreedFetcher breedFetcher) {
-        java.util.List<String> subs = breedFetcher.getSubBreeds(breed);
-        return (subs == null) ? 0 : subs.size();
+    public static int getNumberOfSubBreeds(String breed, BreedFetcher breedFetcher)
+            throws BreedFetcher.BreedNotFoundException {
+        try {
+            List<String> subs = breedFetcher.getSubBreeds(breed);
+            return subs == null ? 0 : subs.size();
+        } catch (java.io.IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 }
